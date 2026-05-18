@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Impuestos</title>
+</head>
+
+<body>
+    <h1>Calculadora de Impuestos</h1>
+
+    <div class="form-group">
+        <label for="sueldo">Ingrese el sueldo mensual (S/.)</label>
+        <input type="number" id="sueldo" placeholder="Ej: 2500" min="0">
+    </div>
+
+    <div>
+        <button onclick="calcular()">Calcular</button>
+        <button onclick="limpiar()">Limpiar</button>
+    </div>
+
+    <div id="resultados">
+        <h2>Resultados:</h2>
+        <table>
+            <tr>
+                <th>Concepto</th>
+                <th>Valor</th>
+            </tr>
+            <tr>
+                <td>Sueldo Mensual</td>
+                <td id="sueldoMensual">S/. 0.00</td>
+            </tr>
+            <tr>
+                <td>Impuesto (%)</td>
+                <td id="porcentajeImpuesto">0%</td>
+            </tr>
+            <tr>
+                <td>Impuesto a Pagar</td>
+                <td id="impuestoAPagar">S/. 0.00</td>
+            </tr>
+            <tr>
+                <td>Sueldo Neto</td>
+                <td id="sueldoNeto">S/. 0.00</td>
+            </tr>
+            <tr>
+                <td>Estado Tributario</td>
+                <td id="estadoTributario">-</td>
+            </tr>
+        </table>
+    </div>
+
+    <script>
+        // Tabla de impuestos según el rango de sueldo
+        const impuestos = [
+            { min: 0, max: 1500, tasa: 0, estado: "Exonerado" },
+            { min: 1501, max: 3000, tasa: 5, estado: "Impuesto bajo" },
+            { min: 3001, max: 5000, tasa: 10, estado: "Impuesto medio" },
+            { min: 5001, max: 8000, tasa: 15, estado: "Impuesto alto" },
+            { min: 8001, max: 999999, tasa: 20, estado: "Impuesto muy alto" }
+        ];
+
+        function calcular() {
+            // Obtener el valor del sueldo
+            const sueldo = parseFloat(document.getElementById("sueldo").value);
+
+            // Validar que se ingresó un número válido
+            if (isNaN(sueldo) || sueldo < 0) {
+                alert("Por favor, ingrese un sueldo válido");
+                return;
+            }
+
+            // Encontrar el rango de impuesto correspondiente
+            let tramoEncontrado = null;
+            for (let i = 0; i < impuestos.length; i++) {
+                if (sueldo >= impuestos[i].min && sueldo <= impuestos[i].max) {
+                    tramoEncontrado = impuestos[i];
+                    break;
+                }
+            }
+
+            // Si no encuentra el tramo, mostrar error
+            if (tramoEncontrado === null) {
+                alert("No se puede calcular el impuesto");
+                return;
+            }
+
+            // Calcular el impuesto
+            const impuesto = sueldo * (tramoEncontrado.tasa / 100);
+            const sueldoNeto = sueldo - impuesto;
+
+            // Mostrar los resultados en la tabla
+            document.getElementById("sueldoMensual").textContent = "S/. " + sueldo.toFixed(2);
+            document.getElementById("porcentajeImpuesto").textContent = tramoEncontrado.tasa + "%";
+            document.getElementById("impuestoAPagar").textContent = "S/. " + impuesto.toFixed(2);
+            document.getElementById("sueldoNeto").textContent = "S/. " + sueldoNeto.toFixed(2);
+            document.getElementById("estadoTributario").textContent = tramoEncontrado.estado;
+
+            // Mostrar la sección de resultados
+            document.getElementById("resultados").style.display = "block";
+        }
+
+        function limpiar() {
+            // Limpiar el input
+            document.getElementById("sueldo").value = "";
+            // Ocultar los resultados
+            document.getElementById("resultados").style.display = "none";
+        }
+
+    </script>
+</body>
+
+</html>
